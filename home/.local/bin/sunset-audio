@@ -68,30 +68,53 @@ def laptop_card(cards):
 
 
 def profile_for(card, want):
-    names = {"monitor": ["output:hdmi-stereo+input:analog-stereo", "output:hdmi-stereo"],
-             "laptop": ["output:analog-stereo+input:analog-stereo", "output:analog-stereo"]}[want]
-    return next((n for n in names if n in card["profiles"] and available(card["profiles"][n])), None)
+    """Best usable profile of a card for the monitor or for the laptop's own speakers."""
+    kind = "output:hdmi-stereo" if want == "monitor" else "output:analog-stereo"
+    found = [n for n, p in card["profiles"].items() if n.startswith(kind) and available(p)]
+    if card.get("active_profile") in found:
+        return card["active_profile"]
+    # the one that keeps the microphone comes first
+    return max(found, key=lambda n: ("+input:analog-stereo" in n, card["profiles"][n].get("priority", 0)), default=None)
+
+
+def stem_of(card):
+    return card["name"].replace("alsa_card.", "")
+
+
+def places(cards):
+    """id -> (card, monitor or laptop). A monitor may hang on any graphics card (Intel, NVIDIA, AMD)."""
+    out = {}
+    for c in sorted((c for c in cards if c["name"].startswith("alsa_card.pci")), key=lambda c: c["name"]):
+        if profile_for(c, "monitor"):
+            n = sum(k.startswith("monitor") for k in out)
+            out["monitor" + (str(n + 1) if n else "")] = (c, "monitor")
+    card = laptop_card(cards)
+    if card:
+        out["laptop"] = (card, "laptop")
+    return out
+
+
+def sink_of(card, want, sinks):
+    return next((s for s in sinks if stem_of(card) in s["name"] and ("hdmi" in s["name"]) == (want == "monitor")), None)
 
 
 def outputs():
     sinks, cards, now = pactl("sinks"), pactl("cards"), default("sink")
-    card, out = laptop_card(cards), []
-    stem = card["name"].replace("alsa_card.", "") if card else None
-    for want, label in (("monitor", "Monitör"), ("laptop", "Laptop")):
-        if not card:
-            break
-        live = next((s for s in sinks if stem in s["name"] and ("hdmi" in s["name"]) == (want == "monitor")), None)
+    out = []
+    for ident, (card, want) in places(cards).items():
+        live = sink_of(card, want, sinks)
         if live or profile_for(card, want):
+            label = "Monitör" + (" " + ident[7:] if ident[7:] else "") if want == "monitor" else "Laptop"
             if want == "laptop" and live and "headphone" in (live.get("active_port") or ""):
                 label = "Jak kulaklık"
-            out.append({"id": want, "name": label, "glyph": GLYPH[want], "sink": live["name"] if live else "", "ready": True, "battery": -1})
+            out.append({"id": ident, "name": label, "glyph": GLYPH[want], "sink": live["name"] if live else "", "ready": True, "battery": -1})
     for b in bluetooth():
         live = next((s for s in sinks if mac_of(s["name"]) == b["mac"]), None)
         out.append({"id": "bt:" + b["mac"], "name": b["name"], "glyph": GLYPH[b["kind"]], "sink": live["name"] if live else "",
                     "ready": bool(live), "battery": b["battery"] if b["connected"] else -1})
     known = {o["sink"] for o in out}
     for s in sinks:
-        if s["name"] in known or s["name"].startswith(SKIP) or (stem and stem in s["name"]) or mac_of(s["name"]):
+        if s["name"] in known or s["name"].startswith(SKIP) or s["name"].startswith("alsa_output.pci") or mac_of(s["name"]):
             continue
         out.append({"id": "sink:" + s["name"], "name": s["description"], "glyph": GLYPH["usb"], "sink": s["name"], "ready": True, "battery": -1})
     for o in out:
@@ -143,7 +166,7 @@ def playing():
 
 
 def resume(players):
-    """Monitor and laptop share one card, so the old output vanishes for a moment and
+    """Monitor and laptop may share one card; then the old output vanishes for a moment and
     Spotify pauses itself. Start again, once, what was playing before the change."""
     left, end = set(players), time.monotonic() + 3
     while left and time.monotonic() < end:
@@ -157,13 +180,12 @@ def resume(players):
 def set_output(ident):
     before = default("sink")
     was_playing = []
-    if ident in ("monitor", "laptop"):
-        card = laptop_card(pactl("cards"))
-        want = profile_for(card, ident) if card else None
-        stem = card["name"].replace("alsa_card.", "") if card else ""
+    if ident == "laptop" or ident.startswith("monitor"):
+        card, kind = places(pactl("cards")).get(ident, (None, None))
+        want = profile_for(card, kind) if card else None
 
         def find():
-            return next((s["name"] for s in pactl("sinks") if stem in s["name"] and ("hdmi" in s["name"]) == (ident == "monitor")), None)
+            return (sink_of(card, kind, pactl("sinks")) or {}).get("name")
         name = find() if card else None
         if not name:
             if not want:
