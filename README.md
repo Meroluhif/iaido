@@ -14,9 +14,13 @@
 |---|---|
 | ![Bluetooth](docs/bluetooth.jpg) | ![Uyanık tut / Keep awake](docs/uyanik-tut.jpg) |
 
-| Terminal | Kilit ekranı / Lock screen |
+| Oturum açma ekranı / Login screen | Kilit ekranı / Lock screen |
 |---|---|
-| ![Terminal](docs/terminal.jpg) | ![Kilit ekranı / Lock screen](docs/kilit.jpg) |
+| ![Oturum açma ekranı / Login screen](docs/oturum-acma.jpg) | ![Kilit ekranı / Lock screen](docs/kilit.jpg) |
+
+| Terminal |
+|---|
+| ![Terminal](docs/terminal.jpg) |
 
 ## Türkçe
 
