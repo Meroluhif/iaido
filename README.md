@@ -32,9 +32,9 @@ Gerekenler: **CachyOS** (ya da Arch Linux) ve **KDE Plasma 6.8**.
    ```
    sudo pacman -Syu
    ```
-3. Paketi indir ve kur (`KULLANICI` yerine deponun sahibini yaz):
+3. Paketi indir ve kur:
    ```
-   git clone https://github.com/KULLANICI/iaido.git
+   git clone https://github.com/meroluhif/iaido.git
    cd iaido
    ./install.sh
    ```
