@@ -215,6 +215,8 @@ def set_output(ident):
         return "Çıkış bulunamadı"
     if run("pactl", "set-default-sink", name).returncode:
         return "Çıkış değiştirilemedi"
+    # whoever picks an output wants to hear it: a mute left over from earlier would stay forever
+    run("pactl", "set-sink-mute", name, "0")
     # apps that were on the old output come along; ones sent elsewhere on purpose stay there
     ids = {s["index"]: s["name"] for s in pactl("sinks")}
     for s in pactl("sink-inputs"):
