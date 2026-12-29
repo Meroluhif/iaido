@@ -29,7 +29,29 @@ Item {
     Layout.preferredHeight: panel.tall
     Layout.maximumHeight: panel.tall
 
-    Power.InhibitionControl { id: awake; isSilent: true }
+    Power.InhibitionControl {
+        id: awake
+        isSilent: true
+        onIsManuallyInhibitedChanged: if (!isManuallyInhibited) panel.awakeUntil = 0
+    }
+    // keep awake for a chosen time; 0 = until it is switched off
+    property bool awakeAsk: false
+    property double awakeUntil: 0
+    property int awakeLeft: 0          // minutes
+    readonly property string awakeText: awakeUntil === 0 ? "Uyanık tut" : awakeLeft < 60 ? awakeLeft + " dk" : Math.floor(awakeLeft / 60) + " sa" + (awakeLeft % 60 ? " " + awakeLeft % 60 + " dk" : "")
+    function keepAwake(minutes) {
+        awakeAsk = false
+        awakeUntil = minutes > 0 ? Date.now() + minutes * 60000 : 0
+        awakeTick()
+        if (!awake.isManuallyInhibited) awake.inhibit("Uyanık tut")
+    }
+    function awakeTick() {
+        if (awakeUntil === 0) return
+        const left = awakeUntil - Date.now()
+        awakeLeft = Math.max(0, Math.ceil(left / 60000))
+        if (left <= 0) { awakeUntil = 0; awake.uninhibit() }
+    }
+    Timer { interval: 5000; repeat: true; running: panel.awakeUntil > 0; onTriggered: panel.awakeTick() }
     P5.DataSource {
         id: nightReader
         engine: "executable"
@@ -48,7 +70,7 @@ Item {
         if (id === "dnd") return center.toggleDnd()
         if (id === "bluetooth") { devices = !devices; return }
         if (id === "night") return toggleNight()
-        if (id === "awake") return awake.isManuallyInhibited ? awake.uninhibit() : awake.inhibit("Uyanık tut")
+        if (id === "awake") return awake.isManuallyInhibited ? awake.uninhibit() : keepAwake(0)
         center.expanded = false
         center.run({ shot: "sleep 0.4; spectacle -r", settings: "systemsettings", lock: "loginctl lock-session",
                      power: "qdbus6 org.kde.LogoutPrompt /LogoutPrompt promptAll" }[id])
@@ -249,7 +271,7 @@ Item {
         }
         Connections {
             target: panel.center
-            function onExpandedChanged() { if (panel.center.expanded) intro.restart(); else panel.devices = false }
+            function onExpandedChanged() { if (panel.center.expanded) intro.restart(); else { panel.devices = false; panel.awakeAsk = false } }
         }
 
         Rectangle {
@@ -412,10 +434,31 @@ Item {
                     required property string modelData
                     readonly property var look: panel.tileLooks[modelData]
                     glyph: look[0]
-                    label: look[1]
+                    label: modelData === "awake" ? panel.awakeText : look[1]
                     on: panel.tileOn(modelData)
                     onClicked: panel.tileRun(modelData)
-                    onRightClicked: if (modelData === "bluetooth") panel.toggleBluetooth()
+                    onRightClicked: if (modelData === "bluetooth") panel.toggleBluetooth(); else if (modelData === "awake") panel.awakeAsk = !panel.awakeAsk
+                }
+            }
+            Card {
+                Layout.columnSpan: tileGrid.columns
+                visible: panel.awakeAsk
+                Label { text: "Ne kadar uyanık kalsın?"; font { pixelSize: 12; weight: Font.DemiBold } }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 7
+                    Repeater {
+                        model: [[15, "15 dk"], [30, "30 dk"], [60, "1 sa"], [120, "2 sa"], [180, "3 sa"], [240, "4 sa"], [480, "8 sa"], [0, "Süresiz"]]
+                        Rectangle {
+                            id: time
+                            required property var modelData
+                            width: 88; height: 32; radius: 16
+                            color: timeArea.containsMouse ? Theme.strong : Theme.fill
+                            Behavior on color { ColorAnimation { duration: 150 } }
+                            Label { anchors.centerIn: parent; text: time.modelData[1]; font { pixelSize: 12; weight: Font.DemiBold } }
+                            MouseArea { id: timeArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: panel.keepAwake(time.modelData[0]) }
+                        }
+                    }
                 }
             }
         }
