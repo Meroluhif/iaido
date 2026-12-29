@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Mikrofonu aç/kapat
+Exec=@HOME@/.local/bin/sunset-audio mic
+Icon=audio-volume-high
+NoDisplay=true
+StartupNotify=false
+X-KDE-Shortcuts=Meta+M

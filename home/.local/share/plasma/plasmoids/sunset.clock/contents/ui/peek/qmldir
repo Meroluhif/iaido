@@ -1,0 +1,8 @@
+singleton Peek 1.0 Peek.qml
+Follow 1.0 Follow.qml
+Pill 1.0 Pill.qml
+Hold 1.0 Hold.qml
+singleton Theme 1.0 Theme.qml
+Paint 1.0 Paint.qml
+ColorPage 1.0 ColorPage.qml
+OrderList 1.0 OrderList.qml

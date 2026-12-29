@@ -1,0 +1,111 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "raw",
+    "source": "@HOME@/.config/fastfetch/samurai.sixel",
+    "width": 38,
+    "height": 14,
+    "padding": {
+      "top": 0,
+      "left": 2,
+      "right": 4
+    }
+  },
+  "display": {
+    "separator": "",
+    "color": {
+      "title": "38;2;255;255;255"
+    },
+    "key": {
+      "width": 17
+    }
+  },
+  "modules": [
+    {
+      "type": "title",
+      "color": {
+        "user": "38;2;255;255;255",
+        "at": "38;2;255;255;255",
+        "host": "38;2;255;255;255"
+      }
+    },
+    {
+      "type": "custom",
+      "format": "\u001b[38;2;170;170;170m\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u001b[0m"
+    },
+    {
+      "type": "os",
+      "key": "\uf109  sistem",
+      "keyColor": "38;2;255;255;255",
+      "format": "{name}"
+    },
+    {
+      "type": "kernel",
+      "key": "\uf17c  kernel",
+      "keyColor": "38;2;255;255;255",
+      "format": "{release}"
+    },
+    {
+      "type": "packages",
+      "key": "\udb80\udfd6  paket",
+      "keyColor": "38;2;255;255;255",
+      "format": "{all}"
+    },
+    {
+      "type": "de",
+      "key": "\uf108  masa\u00fcst\u00fc",
+      "keyColor": "38;2;255;255;255",
+      "format": "{pretty-name} {version}"
+    },
+    {
+      "type": "shell",
+      "key": "\uf489  kabuk",
+      "keyColor": "38;2;255;255;255",
+      "format": "{pretty-name} {version}"
+    },
+    {
+      "type": "terminal",
+      "key": "\uf120  terminal",
+      "keyColor": "38;2;255;255;255"
+    },
+    {
+      "type": "cpu",
+      "key": "\uf4bc  i\u015flemci",
+      "keyColor": "38;2;255;255;255",
+      "format": "{name}"
+    },
+    {
+      "type": "gpu",
+      "key": "\udb82\udcae  ekran kart\u0131",
+      "keyColor": "38;2;255;255;255",
+      "hideType": "integrated",
+      "format": "{name}"
+    },
+    {
+      "type": "memory",
+      "key": "\uefc5  bellek",
+      "keyColor": "38;2;255;255;255",
+      "format": "{used} / {total}"
+    },
+    {
+      "type": "disk",
+      "key": "\udb80\udeca  disk",
+      "keyColor": "38;2;255;255;255",
+      "folders": "/",
+      "format": "{size-used} / {size-total}"
+    },
+    {
+      "type": "uptime",
+      "key": "\udb80\udd50  a\u00e7\u0131k",
+      "keyColor": "38;2;255;255;255"
+    },
+    {
+      "type": "custom",
+      "format": "\u001b[38;2;170;170;170m\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u001b[0m"
+    },
+    {
+      "type": "colors",
+      "symbol": "circle"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ses çıkışını değiştir
+Exec=@HOME@/.local/bin/sunset-audio next
+Icon=audio-volume-high
+NoDisplay=true
+StartupNotify=false
+X-KDE-Shortcuts=Meta+S

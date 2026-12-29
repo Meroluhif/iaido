@@ -1,0 +1,518 @@
+{
+ "kwinrc": [
+  [
+   [
+    "Effect-blur"
+   ],
+   {
+    "BlurStrength": "7",
+    "NoiseStrength": "0"
+   }
+  ],
+  [
+   [
+    "Effect-kwin4_effect_geometry_change"
+   ],
+   {
+    "Duration": "400"
+   }
+  ],
+  [
+   [
+    "Effect-scale"
+   ],
+   {
+    "Duration": "240",
+    "InScale": "0.86",
+    "OutScale": "0.9"
+   }
+  ],
+  [
+   [
+    "Effect-slidingpopups"
+   ],
+   {
+    "SlideInTime": "320",
+    "SlideOutTime": "200"
+   }
+  ],
+  [
+   [
+    "Plugins"
+   ],
+   {
+    "blurEnabled": "true",
+    "floatingTitlebarEnabled": "false",
+    "kwin4_effect_geometry_changeEnabled": "true",
+    "kwin4_effect_shapecornersEnabled": "true",
+    "magiclampEnabled": "true",
+    "maximizeEnabled": "false",
+    "scaleEnabled": "false",
+    "squashEnabled": "false",
+    "sunset_openEnabled": "true",
+    "sunset_workspacesEnabled": "true"
+   }
+  ],
+  [
+   [
+    "Round-Corners"
+   ],
+   {
+    "DisableOutlineTile": "false",
+    "DisableRoundTile": "false",
+    "InactiveCornerRadius": "16",
+    "InactiveOutlineColor": "52,52,52",
+    "InactiveOutlineThickness": "1",
+    "InactiveSecondOutlineThickness": "0",
+    "OutlineColor": "122,72,83",
+    "OutlineColor2": "122,72,83",
+    "OutlineIsGradient": "false",
+    "OutlineThickness": "1.25",
+    "SecondOutlineThickness": "0",
+    "Size": "16"
+   }
+  ],
+  [
+   [
+    "TabBox"
+   ],
+   {
+    "DelayTime": "0",
+    "HighlightWindows": "false",
+    "LayoutName": "sunset_tab"
+   }
+  ],
+  [
+   [
+    "org.kde.kdecoration2"
+   ],
+   {
+    "ButtonsOnLeft": "XIA",
+    "ButtonsOnRight": "",
+    "library": "org.kde.darkly",
+    "theme": "Darkly"
+   }
+  ]
+ ],
+ "kdeglobals": [
+  [
+   [
+    "ColorEffects:Disabled"
+   ],
+   {
+    "ChangeSelectionColor": "",
+    "Color": "56,56,56",
+    "ColorAmount": "0",
+    "ColorEffect": "0",
+    "ContrastAmount": "0.65",
+    "ContrastEffect": "1",
+    "Enable": "",
+    "IntensityAmount": "0.1",
+    "IntensityEffect": "2"
+   }
+  ],
+  [
+   [
+    "ColorEffects:Inactive"
+   ],
+   {
+    "ChangeSelectionColor": "true",
+    "Color": "112,111,110",
+    "ColorAmount": "0.025",
+    "ColorEffect": "2",
+    "ContrastAmount": "0.1",
+    "ContrastEffect": "2",
+    "Enable": "false",
+    "IntensityAmount": "0",
+    "IntensityEffect": "0"
+   }
+  ],
+  [
+   [
+    "Colors:Button"
+   ],
+   {
+    "BackgroundAlternate": "126,77,87",
+    "BackgroundNormal": "40,40,40",
+    "DecorationFocus": "163,93,108",
+    "DecorationHover": "163,93,108",
+    "ForegroundActive": "163,93,108",
+    "ForegroundInactive": "214,214,214",
+    "ForegroundLink": "221,193,198",
+    "ForegroundNegative": "240,108,102",
+    "ForegroundNeutral": "240,186,82",
+    "ForegroundNormal": "255,255,255",
+    "ForegroundPositive": "98,200,112",
+    "ForegroundVisited": "224,206,255"
+   }
+  ],
+  [
+   [
+    "Colors:Complementary"
+   ],
+   {
+    "BackgroundAlternate": "32,32,32",
+    "BackgroundNormal": "26,26,26",
+    "DecorationFocus": "163,93,108",
+    "DecorationHover": "163,93,108",
+    "ForegroundActive": "163,93,108",
+    "ForegroundInactive": "214,214,214",
+    "ForegroundLink": "221,193,198",
+    "ForegroundNegative": "240,108,102",
+    "ForegroundNeutral": "240,186,82",
+    "ForegroundNormal": "255,255,255",
+    "ForegroundPositive": "98,200,112",
+    "ForegroundVisited": "224,206,255"
+   }
+  ],
+  [
+   [
+    "Colors:Header"
+   ],
+   {
+    "BackgroundAlternate": "32,32,32",
+    "BackgroundNormal": "26,26,26",
+    "DecorationFocus": "163,93,108",
+    "DecorationHover": "163,93,108",
+    "ForegroundActive": "163,93,108",
+    "ForegroundInactive": "214,214,214",
+    "ForegroundLink": "221,193,198",
+    "ForegroundNegative": "240,108,102",
+    "ForegroundNeutral": "240,186,82",
+    "ForegroundNormal": "255,255,255",
+    "ForegroundPositive": "98,200,112",
+    "ForegroundVisited": "224,206,255"
+   }
+  ],
+  [
+   [
+    "Colors:Selection"
+   ],
+   {
+    "BackgroundAlternate": "120,71,81",
+    "BackgroundNormal": "120,71,81",
+    "DecorationFocus": "163,93,108",
+    "DecorationHover": "163,93,108",
+    "ForegroundActive": "163,93,108",
+    "ForegroundInactive": "255,255,255",
+    "ForegroundLink": "221,193,198",
+    "ForegroundNegative": "255,190,190",
+    "ForegroundNeutral": "255,220,170",
+    "ForegroundNormal": "255,255,255",
+    "ForegroundPositive": "200,240,200",
+    "ForegroundVisited": "232,214,255"
+   }
+  ],
+  [
+   [
+    "Colors:Tooltip"
+   ],
+   {
+    "BackgroundAlternate": "32,32,32",
+    "BackgroundNormal": "26,26,26",
+    "DecorationFocus": "163,93,108",
+    "DecorationHover": "163,93,108",
+    "ForegroundActive": "163,93,108",
+    "ForegroundInactive": "214,214,214",
+    "ForegroundLink": "221,193,198",
+    "ForegroundNegative": "240,108,102",
+    "ForegroundNeutral": "240,186,82",
+    "ForegroundNormal": "255,255,255",
+    "ForegroundPositive": "98,200,112",
+    "ForegroundVisited": "224,206,255"
+   }
+  ],
+  [
+   [
+    "Colors:View"
+   ],
+   {
+    "BackgroundAlternate": "24,24,24",
+    "BackgroundNormal": "21,21,21",
+    "DecorationFocus": "163,93,108",
+    "DecorationHover": "163,93,108",
+    "ForegroundActive": "163,93,108",
+    "ForegroundInactive": "214,214,214",
+    "ForegroundLink": "221,193,198",
+    "ForegroundNegative": "240,108,102",
+    "ForegroundNeutral": "240,186,82",
+    "ForegroundNormal": "255,255,255",
+    "ForegroundPositive": "98,200,112",
+    "ForegroundVisited": "224,206,255"
+   }
+  ],
+  [
+   [
+    "Colors:Window"
+   ],
+   {
+    "BackgroundAlternate": "32,32,32",
+    "BackgroundNormal": "26,26,26",
+    "DecorationFocus": "163,93,108",
+    "DecorationHover": "163,93,108",
+    "ForegroundActive": "163,93,108",
+    "ForegroundInactive": "214,214,214",
+    "ForegroundLink": "221,193,198",
+    "ForegroundNegative": "240,108,102",
+    "ForegroundNeutral": "240,186,82",
+    "ForegroundNormal": "255,255,255",
+    "ForegroundPositive": "98,200,112",
+    "ForegroundVisited": "224,206,255"
+   }
+  ],
+  [
+   [
+    "General"
+   ],
+   {
+    "AccentColor": "163,93,108",
+    "ColorScheme": "Sunset1A",
+    "TerminalApplication": "konsole",
+    "TerminalService": "org.kde.konsole.desktop",
+    "accentColorFromWallpaper": "false",
+    "fixed": "JetBrainsMono Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1",
+    "font": "Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1",
+    "menuFont": "Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1",
+    "smallestReadableFont": "Inter,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1",
+    "toolBarFont": "Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+   }
+  ],
+  [
+   [
+    "Icons"
+   ],
+   {
+    "Theme": "SunsetRenk"
+   }
+  ],
+  [
+   [
+    "KDE"
+   ],
+   {
+    "AnimationDurationFactor": "0.25",
+    "contrast": "4",
+    "frameContrast": "0.2",
+    "widgetStyle": "Darkly"
+   }
+  ],
+  [
+   [
+    "Sounds"
+   ],
+   {
+    "Enable": "true",
+    "Theme": "sunset-rock"
+   }
+  ],
+  [
+   [
+    "WM"
+   ],
+   {
+    "activeBackground": "26,26,26",
+    "activeBlend": "243,243,245",
+    "activeFont": "Inter,11,-1,5,600,0,0,0,0,0,0,0,0,0,0,1",
+    "activeForeground": "255,255,255",
+    "inactiveBackground": "24,24,24",
+    "inactiveBlend": "176,179,187",
+    "inactiveForeground": "214,214,214"
+   }
+  ]
+ ],
+ "plasmarc": [
+  [
+   [
+    "Theme"
+   ],
+   {
+    "name": "sunset-pill"
+   }
+  ]
+ ],
+ "ksplashrc": [
+  [
+   [
+    "KSplash"
+   ],
+   {
+    "Engine": "KSplashQML",
+    "Theme": "sunset.splash"
+   }
+  ]
+ ],
+ "krunnerrc": [
+  [
+   [
+    "General"
+   ],
+   {
+    "FreeFloating": "true"
+   }
+  ]
+ ],
+ "konsolerc": [
+  [
+   [
+    "Desktop Entry"
+   ],
+   {
+    "DefaultProfile": "Sunset.profile"
+   }
+  ],
+  [
+   [
+    "General"
+   ],
+   {
+    "ConfigVersion": "1"
+   }
+  ],
+  [
+   [
+    "KonsoleWindow"
+   ],
+   {
+    "RememberWindowSize": "false",
+    "ShowMenuBarByDefault": "false"
+   }
+  ],
+  [
+   [
+    "MainWindow"
+   ],
+   {
+    "MenuBar": "Disabled"
+   }
+  ],
+  [
+   [
+    "MainWindow",
+    "Toolbar mainToolBar"
+   ],
+   {
+    "Hidden": "true"
+   }
+  ],
+  [
+   [
+    "MainWindow",
+    "Toolbar sessionToolbar"
+   ],
+   {
+    "Hidden": "true"
+   }
+  ],
+  [
+   [
+    "TabBar"
+   ],
+   {
+    "TabBarVisibility": "ShowTabBarWhenNeeded"
+   }
+  ],
+  [
+   [
+    "UiSettings"
+   ],
+   {
+    "ColorScheme": ""
+   }
+  ]
+ ],
+ "darklyrc": [
+  [
+   [
+    "Common"
+   ],
+   {
+    "CornerRadius": "5",
+    "FloatingTitlebar": "false",
+    "ShadowSize": "ShadowLarge"
+   }
+  ],
+  [
+   [
+    "Style"
+   ],
+   {
+    "DolphinSidebarOpacity": "100",
+    "DolphinViewOpacity": "100",
+    "MenuBarOpacity": "100",
+    "MenuOpacity": "96",
+    "TabBarOpacity": "100",
+    "ToolBarOpacity": "100",
+    "TransparentDolphinView": "false"
+   }
+  ],
+  [
+   [
+    "Windeco"
+   ],
+   {
+    "ButtonSize": "ButtonSmall",
+    "TitleAlignment": "AlignCenter",
+    "TrafficLights": "true"
+   }
+  ]
+ ],
+ "breezerc": [
+  [
+   [
+    "Common"
+   ],
+   {
+    "OutlineEnabled": "false",
+    "OutlineIntensity": "OutlineOff",
+    "RoundedCorners": "false"
+   }
+  ]
+ ],
+ "gtk-3.0/settings.ini": [
+  [
+   [
+    "Settings"
+   ],
+   {
+    "gtk-application-prefer-dark-theme": "true",
+    "gtk-button-images": "true",
+    "gtk-cursor-blink": "true",
+    "gtk-cursor-blink-time": "1000",
+    "gtk-cursor-theme-name": "breeze_cursors",
+    "gtk-cursor-theme-size": "24",
+    "gtk-decoration-layout": "close,minimize,maximize:",
+    "gtk-enable-animations": "true",
+    "gtk-font-name": "Inter,  10",
+    "gtk-icon-theme-name": "SunsetRenk",
+    "gtk-menu-images": "true",
+    "gtk-modules": "colorreload-gtk-module:window-decorations-gtk-module",
+    "gtk-primary-button-warps-slider": "true",
+    "gtk-sound-theme-name": "sunset-rock",
+    "gtk-theme-name": "Breeze",
+    "gtk-toolbar-style": "3",
+    "gtk-xft-dpi": "98304"
+   }
+  ]
+ ],
+ "gtk-4.0/settings.ini": [
+  [
+   [
+    "Settings"
+   ],
+   {
+    "gtk-application-prefer-dark-theme": "true",
+    "gtk-cursor-blink": "true",
+    "gtk-cursor-blink-time": "1000",
+    "gtk-cursor-theme-name": "breeze_cursors",
+    "gtk-cursor-theme-size": "24",
+    "gtk-decoration-layout": "close,minimize,maximize:",
+    "gtk-enable-animations": "true",
+    "gtk-font-name": "Inter,  10",
+    "gtk-icon-theme-name": "SunsetRenk",
+    "gtk-primary-button-warps-slider": "true",
+    "gtk-sound-theme-name": "sunset-rock",
+    "gtk-xft-dpi": "98304"
+   }
+  ]
+ ]
+}

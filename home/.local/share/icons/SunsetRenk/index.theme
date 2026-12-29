@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=Sunset Renk
+Comment=Tela circle dark with a few missing app icons added
+Inherits=Tela-circle-dark,Papirus-Dark,breeze-dark,hicolor
+Directories=apps/scalable
+
+[apps/scalable]
+Size=64
+MinSize=16
+MaxSize=512
+Context=Applications
+Type=Scalable

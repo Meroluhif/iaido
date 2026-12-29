@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Sound devices for the Sunset panel.
+  sunset-audio list         devices as JSON
+  sunset-audio out ID       play through ID (connects a Bluetooth device first)
+  sunset-audio in ID        record from ID
+  sunset-audio next         next ready output, with a message on the screen
+  sunset-audio mic          microphone on/off, with a message on the screen
+"""
+import json, os, re, subprocess, sys, time
+
+SKIP = ("easyeffects_", "auto_null")
+GLYPH = {"monitor": "\uf108", "laptop": "\uf109", "headset": "\uf025", "speaker": "\uf028", "usb": "\uf025", "mic": "\uf130"}
+
+
+def run(*cmd, timeout=12):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return subprocess.CompletedProcess(cmd, 1, "", str(e))
+
+
+def pactl(kind):
+    try:
+        return json.loads(run("pactl", "-f", "json", "list", kind).stdout or "[]")
+    except ValueError:
+        return []
+
+
+def default(kind):
+    return run("pactl", "get-default-" + kind).stdout.strip()
+
+
+def mac_of(name):
+    m = re.search(r"(?:[0-9A-F]{2}[_:]){5}[0-9A-F]{2}", name, re.I)
+    return m.group(0).replace("_", ":").upper() if m else ""
+
+
+def bluetooth():
+    """Paired sound devices, connected or not."""
+    found = []
+    for line in run("bluetoothctl", "devices", "Paired", timeout=4).stdout.splitlines():
+        p = line.split(" ", 2)
+        if len(p) < 3 or p[0] != "Device":
+            continue
+        info = run("bluetoothctl", "info", p[1], timeout=4).stdout
+        if "Audio Sink" not in info and "Handsfree" not in info and "Headset" not in info:
+            continue
+        mic = "UUID: Handsfree" in info or "UUID: Headset" in info      # no microphone: a speaker
+        icon = re.search(r"Icon: (\S+)", info)
+        bat = re.search(r"Battery Percentage:.*\((\d+)\)", info)
+        found.append({"mac": p[1].upper(), "name": p[2], "connected": "Connected: yes" in info,
+                      "kind": "headset" if mic and icon and "head" in icon.group(1) else "speaker",
+                      "mic": mic,
+                      "battery": int(bat.group(1)) if bat else -1})
+    return found
+
+
+def available(profile):
+    return profile.get("available") in (True, "yes")
+
+
+def laptop_card(cards):
+    """The built-in card plays through the monitor OR the laptop: two profiles."""
+    for c in cards:
+        if c["name"].startswith("alsa_card.pci") and any("analog" in p for p in c["profiles"]):
+            return c
+    return None
+
+
+def profile_for(card, want):
+    names = {"monitor": ["output:hdmi-stereo+input:analog-stereo", "output:hdmi-stereo"],
+             "laptop": ["output:analog-stereo+input:analog-stereo", "output:analog-stereo"]}[want]
+    return next((n for n in names if n in card["profiles"] and available(card["profiles"][n])), None)
+
+
+def outputs():
+    sinks, cards, now = pactl("sinks"), pactl("cards"), default("sink")
+    card, out = laptop_card(cards), []
+    stem = card["name"].replace("alsa_card.", "") if card else None
+    for want, label in (("monitor", "Monitör"), ("laptop", "Laptop")):
+        if not card:
+            break
+        live = next((s for s in sinks if stem in s["name"] and ("hdmi" in s["name"]) == (want == "monitor")), None)
+        if live or profile_for(card, want):
+            if want == "laptop" and live and "headphone" in (live.get("active_port") or ""):
+                label = "Jak kulaklık"
+            out.append({"id": want, "name": label, "glyph": GLYPH[want], "sink": live["name"] if live else "", "ready": True, "battery": -1})
+    for b in bluetooth():
+        live = next((s for s in sinks if mac_of(s["name"]) == b["mac"]), None)
+        out.append({"id": "bt:" + b["mac"], "name": b["name"], "glyph": GLYPH[b["kind"]], "sink": live["name"] if live else "",
+                    "ready": bool(live), "battery": b["battery"] if b["connected"] else -1})
+    known = {o["sink"] for o in out}
+    for s in sinks:
+        if s["name"] in known or s["name"].startswith(SKIP) or (stem and stem in s["name"]) or mac_of(s["name"]):
+            continue
+        out.append({"id": "sink:" + s["name"], "name": s["description"], "glyph": GLYPH["usb"], "sink": s["name"], "ready": True, "battery": -1})
+    for o in out:
+        o["active"] = bool(o["sink"]) and o["sink"] == now
+    return out
+
+
+def inputs():
+    now, out = default("source"), []
+    sources = [s for s in pactl("sources") if not s["name"].endswith(".monitor") and not s["name"].startswith(SKIP)]
+    for b in bluetooth():
+        if b["connected"] and b["mic"]:
+            live = next((s for s in sources if mac_of(s["name"]) == b["mac"]), None)
+            out.append({"id": "bt:" + b["mac"], "name": b["name"], "glyph": GLYPH["headset"], "source": live["name"] if live else "", "call": True})
+    for s in sources:
+        if mac_of(s["name"]):
+            continue
+        inside = s["name"].startswith("alsa_input.pci")
+        out.insert(0 if inside else len(out), {"id": "src:" + s["name"], "name": "Laptop mikrofonu" if inside else s["description"],
+                   "glyph": GLYPH["laptop"] if inside else GLYPH["mic"], "source": s["name"], "call": False})
+    for i in out:
+        i["active"] = bool(i["source"]) and i["source"] == now
+    return out
+
+
+def wait_for(find, seconds):
+    end = time.monotonic() + seconds
+    while True:
+        r = find()
+        if r or time.monotonic() > end:
+            return r
+        time.sleep(0.25)
+
+
+def say(icon, text):
+    run("qdbus6", "org.kde.plasmashell", "/org/kde/osdService", "org.kde.osdService.showText", icon, text, timeout=3)
+
+
+MPRIS = ("/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player.")
+
+
+def state_of(player):
+    return run("qdbus6", player, MPRIS[0], MPRIS[1] + "PlaybackStatus", timeout=2).stdout.strip()
+
+
+def playing():
+    names = [n.strip() for n in run("qdbus6", timeout=3).stdout.splitlines() if n.strip().startswith("org.mpris.MediaPlayer2.")]
+    return [n for n in names if "playerctld" not in n and "kdeconnect" not in n and state_of(n) == "Playing"]
+
+
+def resume(players):
+    """Monitor and laptop share one card, so the old output vanishes for a moment and
+    Spotify pauses itself. Start again, once, what was playing before the change."""
+    left, end = set(players), time.monotonic() + 3
+    while left and time.monotonic() < end:
+        for p in list(left):
+            if state_of(p) == "Paused":
+                run("qdbus6", p, MPRIS[0], MPRIS[1] + "Play", timeout=2)
+                left.discard(p)
+        time.sleep(0.2)
+
+
+def set_output(ident):
+    before = default("sink")
+    was_playing = []
+    if ident in ("monitor", "laptop"):
+        card = laptop_card(pactl("cards"))
+        want = profile_for(card, ident) if card else None
+        stem = card["name"].replace("alsa_card.", "") if card else ""
+
+        def find():
+            return next((s["name"] for s in pactl("sinks") if stem in s["name"] and ("hdmi" in s["name"]) == (ident == "monitor")), None)
+        name = find() if card else None
+        if not name:
+            if not want:
+                return "Bu çıkış şu an kullanılamıyor"
+            was_playing = playing()
+            r = run("pactl", "set-card-profile", card["name"], want)
+            if r.returncode:
+                return "Çıkış değiştirilemedi"
+            name = wait_for(find, 4)
+    elif ident.startswith("bt:"):
+        mac = ident[3:]
+
+        def find():
+            return next((s["name"] for s in pactl("sinks") if mac_of(s["name"]) == mac), None)
+        name = find()
+        if not name:
+            run("bluetoothctl", "power", "on", timeout=4)
+            run("bluetoothctl", "connect", mac, timeout=15)
+            name = wait_for(find, 8)
+        if not name:
+            return "Bağlanamadı. Aygıt açık ve yakında mı?"
+    elif ident.startswith("sink:"):
+        name = ident[5:]
+    else:
+        return "Bilinmeyen aygıt"
+    if not name:
+        return "Çıkış bulunamadı"
+    if run("pactl", "set-default-sink", name).returncode:
+        return "Çıkış değiştirilemedi"
+    # apps that were on the old output come along; ones sent elsewhere on purpose stay there
+    ids = {s["index"]: s["name"] for s in pactl("sinks")}
+    for s in pactl("sink-inputs"):
+        if ids.get(s["sink"]) == before and before != name:
+            run("pactl", "move-sink-input", str(s["index"]), name)
+    if was_playing:              # in the background: the panel should not wait for it
+        subprocess.Popen([sys.executable, "-I", os.path.abspath(__file__), "resume", *was_playing], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return ""
+
+
+def set_input(ident):
+    if ident.startswith("src:"):
+        name = ident[4:]
+        old = mac_of(default("source"))
+        if run("pactl", "set-default-source", name).returncode:
+            return "Mikrofon değiştirilemedi"
+        if old:                      # headset back from call sound to music sound
+            card = next((c for c in pactl("cards") if mac_of(c["name"]) == old), None)
+            if card and not card["active_profile"].startswith("a2dp"):
+                best = max(((p.get("priority", 0), n) for n, p in card["profiles"].items() if n.startswith("a2dp-sink") and available(p)), default=None)
+                if best:
+                    run("pactl", "set-card-profile", card["name"], best[1])
+        return ""
+    if ident.startswith("bt:"):
+        mac = ident[3:]
+
+        def find():
+            return next((s["name"] for s in pactl("sources") if mac_of(s["name"]) == mac and not s["name"].endswith(".monitor")), None)
+        name = find()
+        if not name:
+            card = next((c for c in pactl("cards") if mac_of(c["name"]) == mac), None)
+            best = max(((p.get("priority", 0), n) for n, p in card["profiles"].items() if n.startswith("headset-head-unit") and available(p)), default=None) if card else None
+            if not best:
+                return "Bu kulaklığın mikrofonu kullanılamıyor"
+            run("pactl", "set-card-profile", card["name"], best[1])
+            name = wait_for(find, 5)
+        if not name or run("pactl", "set-default-source", name).returncode:
+            return "Mikrofon değiştirilemedi"
+        return ""
+    return "Bilinmeyen aygıt"
+
+
+def main(a):
+    cmd = a[0] if a else ""
+    if cmd == "list":
+        print(json.dumps({"out": outputs(), "in": inputs()}))
+    elif cmd in ("out", "in") and len(a) == 2:
+        err = (set_output if cmd == "out" else set_input)(a[1])
+        print(json.dumps({"error": err}))
+        return 1 if err else 0
+    elif cmd == "resume":
+        resume(a[1:])
+    elif cmd == "next":
+        ready = [o for o in outputs() if o["ready"]]
+        if len(ready) < 2:
+            say("audio-volume-high", "Başka hazır ses çıkışı yok")
+            return 0
+        at = next((i for i, o in enumerate(ready) if o["active"]), -1)
+        new = ready[(at + 1) % len(ready)]
+        err = set_output(new["id"])
+        say("audio-headphones" if new["glyph"] == GLYPH["headset"] else "audio-volume-high", err or "Ses: " + new["name"])
+    elif cmd == "mic":
+        run("pactl", "set-source-mute", "@DEFAULT_SOURCE@", "toggle")
+        off = "yes" in run("env", "LC_ALL=C", "pactl", "get-source-mute", "@DEFAULT_SOURCE@").stdout
+        say("microphone-sensitivity-muted" if off else "microphone-sensitivity-high", "Mikrofon kapalı" if off else "Mikrofon açık")
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

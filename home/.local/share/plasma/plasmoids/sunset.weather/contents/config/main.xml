@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="city" type="String"><default>İstanbul</default></entry>
+    <entry name="lat" type="Double"><default>41.01</default></entry>
+    <entry name="lon" type="Double"><default>28.95</default></entry>
+    <entry name="accent" type="String"><default></default></entry>
+    <entry name="ownColor" type="Bool"><default>false</default></entry>
+  </group>
+</kcfg>

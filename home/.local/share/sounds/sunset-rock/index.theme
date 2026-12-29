@@ -1,0 +1,9 @@
+[Sound Theme]
+Name=Sunset Rock
+Comment=Short electric guitar, bass and drum riffs
+Inherits=ocean
+Directories=stereo
+Example=theme-demo
+
+[stereo]
+OutputProfile=stereo

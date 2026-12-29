@@ -1,0 +1,12 @@
+[Unit]
+Description=Keep game mode on after a new login
+After=plasma-plasmashell.service plasma-kwin_wayland.service
+ConditionPathExists=%h/.local/state/sunset-gamemode/on
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sleep 8
+ExecStart=%h/.local/bin/sunset-gamemode reapply
+
+[Install]
+WantedBy=graphical-session.target

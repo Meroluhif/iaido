@@ -1,0 +1,12 @@
+[Unit]
+Description=Audio levels for the Sunset Wave panel widget
+After=pipewire.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I %h/.local/share/sunset-rice/wave-server.py
+Restart=on-failure
+RestartSec=3
+Nice=5
+
+[Install]
+WantedBy=default.target

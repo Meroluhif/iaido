@@ -1,0 +1,251 @@
+#!/usr/bin/python3 -I
+"""Game mode: give the machine to the game until it is switched off again.
+
+usage: sunset-gamemode on|off|toggle|status|reapply
+"""
+import fcntl
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+HOME = os.path.expanduser("~")
+DIR = HOME + "/.local/state/sunset-gamemode"
+STATE = DIR + "/on"
+CONF = HOME + "/.config"
+# decoration only; window switching and fullscreen handling stay
+EFFECTS = ["blur", "kwin4_effect_shapecorners", "sunset_open", "kwin4_effect_geometry_change", "magiclamp",
+           "slidingpopups", "slidingnotifications", "slide", "fadingpopups", "dimscreen", "dialogparent",
+           "startupfeedback", "blendchanges", "shakecursor", "windowaperture", "floatingTitlebar"]
+# things that may wait while a game runs
+BACKGROUND = ["plasma-plasmashell.service", "plasma-baloorunner.service", "plasma-krunner.service",
+              "plasma-ksystemstats.service", "plasma-kactivitymanagerd.service", "app-opera*", "app-firefox*",
+              "app-org.chromium*", "app-google*chrome*", "app-brave*", "app-org.kde.discover*", "app-arch*update*",
+              "app-org.kde.kdeconnect*", "app-org.kde.dolphin*", "app-code*"]
+# still needed while playing (voice, music), but the game goes first
+SIDE = ["app-discord*", "app-spotify*"]
+# frozen while a game is the active window; running again the moment it is not
+BROWSERS = {"opera", "firefox", "chrome", "chromium", "brave", "vivaldi-bin", "msedge", "zen-bin"}
+GAMES = "^(cs2|csgo.*|hl2_linux|steam_app_.*|steam_proton.*|gamescope.*)$"
+FREEZER = "sunset-gamemode-freezer"
+# lighter picture for CS2, only while game mode is on (read when CS2 starts)
+CS2_VIDEO = HOME + "/.local/share/Steam/userdata/*/730/local/cfg/cs2_video.txt"
+CS2_LIGHT = {"setting.r_csgo_cmaa_enable": "0", "setting.videocfg_fsr_detail": "1"}
+VIDEO = DIR + "/cs2-video.json"
+INHIBIT = "sunset-gamemode-awake.service"
+
+
+def run(*cmd):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f"{cmd[0]}: {e}", file=sys.stderr)
+        return None
+    if r.returncode:
+        print(f"{' '.join(cmd)}: {r.stderr.strip()}", file=sys.stderr)
+        return None
+    return r.stdout.strip()
+
+
+def kwin(method, name):
+    return run("qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects." + method, name)
+
+
+def read(file, group, key):
+    return run("kreadconfig6", "--file", file, "--group", group, "--key", key) or ""
+
+
+def write(file, group, key, value):
+    cmd = ["kwriteconfig6", "--notify", "--file", file, "--group", group, "--key", key]
+    run(*cmd, *([value] if value else ["--delete"]))
+
+
+def units(names=BACKGROUND):
+    out = run("systemctl", "--user", "list-units", "--plain", "--no-legend", "--state=running", *names) or ""
+    return [line.split()[0] for line in out.splitlines() if line.strip()]
+
+
+def browsers():
+    """[(unit, cgroup folder)] of the running browsers. Told by program, as Spotify uses a Chromium name too."""
+    found = []
+    for u in units(["app-*"]):
+        path = "/sys/fs/cgroup" + (run("systemctl", "--user", "show", u, "-p", "ControlGroup", "--value") or "")
+        try:
+            with open(path + "/cgroup.procs") as f:
+                pids = f.read().split()
+        except OSError:
+            continue
+        for p in pids:
+            try:
+                exe = os.path.basename(os.readlink(f"/proc/{p}/exe"))
+            except OSError:
+                continue
+            if exe in BROWSERS:
+                found.append((u, path))
+                break
+    return found
+
+
+def freezer_on(found):
+    freezer_off([])
+    js = DIR + "/freezer.js"
+    with open(js, "w") as f:
+        f.write("const units = %s, game = /%s/i;\nlet cold = false;\n" % (json.dumps([u for u, _ in found]), GAMES) + """
+function look(w) {
+    const want = !!w && (game.test(String(w.resourceClass)) || game.test(String(w.resourceName)));
+    if (want === cold) return;
+    cold = want;
+    // hidden windows are not drawn; sound and voice go on
+    if (want) for (const o of workspace.windowList())
+        if (o !== w && o.normalWindow && !o.minimized && o.output === w.output && /^(steam|steamwebhelper|discord|spotify)$/i.test(String(o.resourceClass))) o.minimized = true;
+    for (const u of units) callDBus("org.freedesktop.systemd1", "/org/freedesktop/systemd1", "org.freedesktop.systemd1.Manager", want ? "FreezeUnit" : "ThawUnit", u);
+}
+workspace.windowActivated.connect(look);
+look(workspace.activeWindow);
+""")
+    run("qdbus6", "org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting.loadScript", js, FREEZER)
+    run("qdbus6", "org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting.start")
+
+
+def freezer_off(found):
+    if run("qdbus6", "org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting.isScriptLoaded", FREEZER) == "true":
+        run("qdbus6", "org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting.unloadScript", FREEZER)
+    for u, _ in found:
+        run("systemctl", "--user", "thaw", u)
+
+
+def give_memory(found):
+    """Move the browsers' idle memory to the compressed swap now, so that the game need not wait for it."""
+    for _, path in found:
+        for _ in range(8):
+            try:
+                with open(path + "/memory.reclaim", "w") as f:
+                    f.write("96M")
+            except OSError:
+                break
+
+
+def cs2_running():
+    return subprocess.run(["pgrep", "-x", "cs2"], capture_output=True).returncode == 0
+
+
+def set_video(file, values):
+    """Write the given settings, return what was there before."""
+    with open(file, encoding="utf-8", newline="") as f:
+        text = f.read()
+    old = {}
+    for key, value in values.items():
+        m = re.search(r'("%s"\s+")([^"]*)(")' % re.escape(key), text)
+        if m:
+            old[key] = m.group(2)
+            text = text[:m.start(2)] + value + text[m.end(2):]
+    with open(file + ".sunset", "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+    os.replace(file + ".sunset", file)
+    return old
+
+
+def video_light():
+    if os.path.exists(VIDEO) or cs2_running():
+        return
+    old = {f: set_video(f, CS2_LIGHT) for f in glob.glob(CS2_VIDEO)}
+    with open(VIDEO, "w") as f:
+        json.dump(old, f)
+
+
+def video_back():
+    if not os.path.exists(VIDEO):
+        return
+    if cs2_running():            # CS2 writes this file itself, so wait until it is closed
+        run("systemd-run", "--user", "--quiet", "--collect", "--unit=sunset-gamemode-video", "sh", "-c",
+            "while pgrep -x cs2 >/dev/null; do sleep 5; done; sleep 2; exec " + os.path.abspath(__file__) + " video")
+        return
+    with open(VIDEO) as f:
+        for file, old in json.load(f).items():
+            if os.path.exists(file):
+                set_video(file, old)
+    os.unlink(VIDEO)
+
+
+def apply(state):
+    run("powerprofilesctl", "set", "performance")
+    for e in state["effects"]:
+        kwin("unloadEffect", e)
+    write("kdeglobals", "KDE", "AnimationDurationFactor", "0")
+    write("plasmanotifyrc", "DoNotDisturb", "Until", time.strftime("%Y,%-m,%-d,%-H,%-M,%-S", time.localtime(time.time() + 365 * 86400)))
+    run("systemctl", "--user", "stop", "sunset-wave.service", "arch-update.timer")
+    for u in units():
+        run("systemctl", "--user", "set-property", "--runtime", u, "CPUWeight=15", "IOWeight=15")
+    for u in units(SIDE):
+        run("systemctl", "--user", "set-property", "--runtime", u, "CPUWeight=40", "IOWeight=40")
+    found = browsers()
+    freezer_on(found)
+    give_memory(found)
+    video_light()
+    if run("systemctl", "--user", "is-active", INHIBIT) != "active":
+        run("systemd-run", "--user", "--quiet", "--collect", "--unit=" + INHIBIT, "kde-inhibit", "--screenSaver", "sleep", "infinity")
+
+
+def on():
+    if os.path.exists(STATE):
+        return
+    state = {
+        "profile": run("powerprofilesctl", "get") or "balanced",
+        "effects": [e for e in EFFECTS if kwin("isEffectLoaded", e) == "true"],
+        "speed": read("kdeglobals", "KDE", "AnimationDurationFactor"),
+        "until": read("plasmanotifyrc", "DoNotDisturb", "Until"),
+        "stopped": [u for u in ("sunset-wave.service", "arch-update.timer") if run("systemctl", "--user", "is-active", u) == "active"],
+    }
+    with open(STATE + ".tmp", "w") as f:
+        json.dump(state, f)
+    os.replace(STATE + ".tmp", STATE)
+    apply(state)
+
+
+def off():
+    if not os.path.exists(STATE):
+        return
+    with open(STATE) as f:
+        state = json.load(f)
+    freezer_off(browsers())
+    video_back()
+    run("powerprofilesctl", "set", state["profile"])
+    write("kdeglobals", "KDE", "AnimationDurationFactor", state["speed"])
+    write("plasmanotifyrc", "DoNotDisturb", "Until", state["until"])
+    for e in state["effects"]:
+        kwin("loadEffect", e)
+    for u in units(BACKGROUND + SIDE):
+        run("systemctl", "--user", "set-property", "--runtime", u, "CPUWeight=", "IOWeight=")
+    if state["stopped"]:
+        run("systemctl", "--user", "start", *state["stopped"])
+    run("systemctl", "--user", "stop", INHIBIT)
+    os.unlink(STATE)
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) == 2 else ""
+    if cmd not in ("on", "off", "toggle", "status", "reapply", "video"):
+        sys.exit(__doc__)
+    os.makedirs(DIR, exist_ok=True)
+    if cmd != "status":
+        with open(DIR + "/lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            active = os.path.exists(STATE)
+            if cmd == "reapply":
+                if active:
+                    with open(STATE) as f:
+                        apply(json.load(f))
+            elif cmd == "video":
+                if not active:
+                    video_back()
+            elif cmd == "off" or (cmd == "toggle" and active):
+                off()
+            else:
+                on()
+    print("on" if os.path.exists(STATE) else "off")
+
+
+main()

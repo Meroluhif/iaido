@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Oyun Modu
+Comment=Oyun modunu aç veya kapat
+Exec=@HOME@/.local/bin/sunset-gamemode toggle
+Icon=applications-games
+Categories=System;
+Keywords=game;mode;oyun;performans;

@@ -1,0 +1,650 @@
+{
+ "applets": [
+  [
+   [
+    "Containments",
+    "3"
+   ],
+   {
+    "activityId": "",
+    "formfactor": "2",
+    "immutability": "1",
+    "lastScreen": "0",
+    "location": "3",
+    "plugin": "org.kde.panel",
+    "wallpaperplugin": "org.kde.image"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "44"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "sunset.stats"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "44",
+    "Configuration",
+    "General"
+   ],
+   {
+    "accent": "#d32a41"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "45"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "sunset.center"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "45",
+    "Configuration"
+   ],
+   {
+    "popupHeight": "801",
+    "popupWidth": "420"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "45",
+    "Configuration",
+    "General"
+   ],
+   {
+    "accent": "#d32a41",
+    "tiles": "bluetooth,dnd,shot,awake,settings,night,lock,power"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "61"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "sunset.net"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "61",
+    "Configuration"
+   ],
+   {
+    "popupHeight": "421",
+    "popupWidth": "360"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "61",
+    "Configuration",
+    "General"
+   ],
+   {
+    "accent": "#d32a41"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "8"
+   ],
+   {
+    "activityId": "",
+    "formfactor": "0",
+    "immutability": "1",
+    "lastScreen": "0",
+    "location": "0",
+    "plugin": "org.kde.plasma.systemtray",
+    "popupHeight": "432",
+    "popupWidth": "432",
+    "wallpaperplugin": "org.kde.image"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "8",
+    "Applets",
+    "11"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "org.kde.plasma.cameraindicator"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "8",
+    "Applets",
+    "12"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "org.kde.plasma.clipboard"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "8",
+    "Applets",
+    "13"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "org.kde.plasma.devicenotifier"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "8",
+    "Applets",
+    "15"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "org.kde.plasma.notifications"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "8",
+    "Applets",
+    "16"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "org.kde.plasma.keyboardindicator"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "8",
+    "Applets",
+    "23"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "org.kde.plasma.printmanager"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "8",
+    "Applets",
+    "9"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "org.kde.kdeconnect"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "Applets",
+    "8",
+    "General"
+   ],
+   {
+    "extraItems": "org.kde.plasma.notifications,org.kde.plasma.clipboard,org.kde.plasma.devicenotifier,org.kde.kdeconnect,org.kde.plasma.cameraindicator,org.kde.plasma.keyboardindicator,org.kde.plasma.printmanager",
+    "hiddenItems": "org.kde.plasma.notifications,org.kde.plasma.clipboard,org.kde.kdeconnect,org.kde.plasma.cameraindicator,Cachy-Update",
+    "iconSpacing": "1",
+    "knownItems": "org.kde.kdeconnect,org.kde.plasma.vault,org.kde.plasma.bluetooth,org.kde.plasma.cameraindicator,org.kde.plasma.clipboard,org.kde.plasma.devicenotifier,org.kde.plasma.manage-inputmethod,org.kde.plasma.mediacontroller,org.kde.plasma.notifications,org.kde.plasma.keyboardindicator,org.kde.plasma.weather,org.kde.kscreen,org.kde.kupapplet,org.kde.plasma.networkmanagement,org.kde.plasma.volume,org.kde.plasma.battery,org.kde.plasma.brightness,org.kde.plasma.dwellclicker,org.kde.plasma.keyboardlayout,org.kde.plasma.printmanager",
+    "shownItems": "spotify-client,discord,steam"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "3",
+    "General"
+   ],
+   {
+    "AppletOrder": "44;8;61;45"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "30"
+   ],
+   {
+    "activityId": "",
+    "formfactor": "2",
+    "immutability": "1",
+    "lastScreen": "0",
+    "location": "4",
+    "plugin": "org.kde.panel",
+    "wallpaperplugin": "org.kde.image"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "30",
+    "Applets",
+    "35"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "org.kde.plasma.icontasks"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "30",
+    "Applets",
+    "35",
+    "Configuration",
+    "General"
+   ],
+   {
+    "iconSpacing": "1",
+    "indicateAudioStreams": "true",
+    "launchers": "applications:org.kde.discover.desktop,applications:systemsettings.desktop,preferred://filemanager,preferred://browser,applications:steam.desktop,applications:discord.desktop,applications:spotify-launcher.desktop,applications:org.kde.konsole.desktop"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "30",
+    "Applets",
+    "53"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "AndromedaLauncher"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "30",
+    "Applets",
+    "53",
+    "Configuration",
+    "General"
+   ],
+   {
+    "customButtonImage": "veyon-master",
+    "launcherPosition": "1",
+    "useCustomButtonImage": "true"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "30",
+    "General"
+   ],
+   {
+    "AppletOrder": "53;35"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "46"
+   ],
+   {
+    "activityId": "",
+    "formfactor": "2",
+    "immutability": "1",
+    "lastScreen": "0",
+    "location": "3",
+    "plugin": "org.kde.panel",
+    "wallpaperplugin": "org.kde.image"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "46",
+    "Applets",
+    "47"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "sunset.desk"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "46",
+    "Applets",
+    "47",
+    "Configuration",
+    "General"
+   ],
+   {
+    "accent": "#d32a41"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "46",
+    "Applets",
+    "47",
+    "Shortcuts"
+   ],
+   {
+    "global": "Alt+Space"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "46",
+    "Applets",
+    "48"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "sunset.media"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "46",
+    "Applets",
+    "48",
+    "Configuration"
+   ],
+   {
+    "popupHeight": "521",
+    "popupWidth": "420"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "46",
+    "Applets",
+    "48",
+    "Configuration",
+    "General"
+   ],
+   {
+    "accent": "#d32a41",
+    "albumCoverRadius": "8",
+    "fallbackToIconWhenArtNotAvailable": "true",
+    "fullAlbumCoverAsBackground": "true",
+    "maxSongWidthInPanel": "220",
+    "mediaProgressInPanel": "false",
+    "showPlayerSelector": "true",
+    "showWhenNoMedia": "true",
+    "useAlbumCoverAsPanelIcon": "true",
+    "volumeStep": "5"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "46",
+    "Applets",
+    "52"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "sunset.weather"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "46",
+    "Applets",
+    "52",
+    "Configuration"
+   ],
+   {
+    "popupHeight": "521",
+    "popupWidth": "420"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "46",
+    "Applets",
+    "52",
+    "Configuration",
+    "General"
+   ],
+   {
+    "accent": "#d32a41"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "46",
+    "General"
+   ],
+   {
+    "AppletOrder": "47;48;52"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "50"
+   ],
+   {
+    "activityId": "",
+    "formfactor": "2",
+    "immutability": "1",
+    "lastScreen": "0",
+    "location": "3",
+    "plugin": "org.kde.panel",
+    "wallpaperplugin": "org.kde.image"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "50",
+    "Applets",
+    "51"
+   ],
+   {
+    "immutability": "1",
+    "plugin": "sunset.clock"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "50",
+    "Applets",
+    "51",
+    "Configuration"
+   ],
+   {
+    "popupHeight": "401",
+    "popupWidth": "660"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "50",
+    "Applets",
+    "51",
+    "Configuration",
+    "General"
+   ],
+   {
+    "accent": "#d32a41"
+   }
+  ],
+  [
+   [
+    "Containments",
+    "50",
+    "General"
+   ],
+   {
+    "AppletOrder": "51"
+   }
+  ]
+ ],
+ "views": [
+  [
+   [
+    "PlasmaViews",
+    "Panel 3"
+   ],
+   {
+    "alignment": "2",
+    "floating": "1",
+    "floatingApplets": "1",
+    "panelLengthMode": "1",
+    "panelOpacity": "2",
+    "panelVisibility": "2",
+    "shell": "org.kde.plasma.desktop"
+   }
+  ],
+  [
+   [
+    "PlasmaViews",
+    "Panel 3",
+    "Defaults"
+   ],
+   {
+    "thickness": "40"
+   }
+  ],
+  [
+   [
+    "PlasmaViews",
+    "Panel 30"
+   ],
+   {
+    "alignment": "132",
+    "floating": "1",
+    "panelLengthMode": "1",
+    "panelOpacity": "2",
+    "shell": "org.kde.plasma.desktop"
+   }
+  ],
+  [
+   [
+    "PlasmaViews",
+    "Panel 30",
+    "Defaults"
+   ],
+   {
+    "thickness": "46"
+   }
+  ],
+  [
+   [
+    "PlasmaViews",
+    "Panel 46"
+   ],
+   {
+    "alignment": "1",
+    "floating": "1",
+    "panelLengthMode": "1",
+    "panelOpacity": "2",
+    "panelVisibility": "2",
+    "shell": "org.kde.plasma.desktop"
+   }
+  ],
+  [
+   [
+    "PlasmaViews",
+    "Panel 46",
+    "Defaults"
+   ],
+   {
+    "thickness": "40"
+   }
+  ],
+  [
+   [
+    "PlasmaViews",
+    "Panel 50"
+   ],
+   {
+    "floating": "1",
+    "panelLengthMode": "1",
+    "panelOpacity": "2",
+    "panelVisibility": "2",
+    "shell": "org.kde.plasma.desktop"
+   }
+  ],
+  [
+   [
+    "PlasmaViews",
+    "Panel 50",
+    "Defaults"
+   ],
+   {
+    "thickness": "40"
+   }
+  ]
+ ]
+}

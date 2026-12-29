@@ -1,0 +1,5 @@
+{
+    "KPackageStructure": "Plasma/Shell",
+    "X-Plasma-APIVersion": "2",
+    "KPlugin": { "Id": "sunset.lock", "Name": "Sunset lock screen", "Description": "Lock screen in the look of the login screen", "License": "GPL-2.0-or-later", "Version": "1.0" }
+}

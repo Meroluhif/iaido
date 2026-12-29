@@ -1,0 +1,74 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+palette = "sunset"
+format = """
+[\uE0B6](fg:night)$directory[\uE0B4](fg:night) $git_branch$git_status$python$nodejs$rust$golang$c$fill$cmd_duration$jobs
+$character"""
+
+[palettes.sunset]
+night = "#3a3a3a"
+pink = "#ffffff"
+orange = "#f4f4f4"
+gold = "#ffffff"
+sky = "#e4e4e4"
+mint = "#f0f0f0"
+mist = "#dcdcdc"
+
+[os]
+disabled = false
+style = "bg:night fg:pink"
+format = "[$symbol ]($style)"
+[os.symbols]
+CachyOS = "󰣇"
+Arch = "󰣇"
+
+[directory]
+style = "bold bg:night fg:orange"
+read_only_style = "bg:night fg:pink"
+read_only = " 󰌾"
+truncation_length = 4
+truncate_to_repo = false
+format = "[$path]($style)[$read_only]($read_only_style)"
+
+[git_branch]
+symbol = "\uF418 "
+style = "sky"
+format = "[$symbol$branch]($style) "
+[git_status]
+style = "pink"
+format = "([$all_status$ahead_behind]($style) )"
+
+[python]
+detect_extensions = []
+symbol = "\uE73C "
+style = "gold"
+format = '[$symbol$version(\($virtualenv\))]($style) '
+[nodejs]
+symbol = "\uE718 "
+style = "mint"
+format = "[$symbol$version]($style) "
+[rust]
+symbol = "\uE7A8 "
+style = "orange"
+format = "[$symbol$version]($style) "
+[golang]
+symbol = "\uE627 "
+style = "sky"
+format = "[$symbol$version]($style) "
+[c]
+symbol = "\uE61E "
+style = "sky"
+format = "[$symbol$version]($style) "
+
+[fill]
+symbol = " "
+[cmd_duration]
+min_time = 2000
+style = "mist"
+format = "[󱎫 $duration]($style) "
+[jobs]
+symbol = "󰜎"
+style = "gold"
+
+[character]
+success_symbol = "[❯](bold pink)[❯](bold orange)[❯](bold gold)"
+error_symbol = "[❯❯❯](bold red)"

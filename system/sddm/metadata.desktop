@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Sunset
+Description=Living sunset with a card in the colours of the desktop
+Author=local
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=sunset
+Theme-API=2.0
+QtVersion=6
