@@ -18,6 +18,7 @@ Item {
     readonly property color rose: Theme.accent
     readonly property bool open: center.expanded
     property bool apps: false
+    property bool devices: false       // the Bluetooth list stands where the notifications are
     // without the notification list the window is only as tall as its content
     readonly property real tall: center.has(center.sections, "notices") ? 800 : Math.max(80, content.implicitHeight + 12)
 
@@ -45,7 +46,7 @@ Item {
     }
     function tileRun(id) {
         if (id === "dnd") return center.toggleDnd()
-        if (id === "bluetooth") return toggleBluetooth()
+        if (id === "bluetooth") { devices = !devices; return }
         if (id === "night") return toggleNight()
         if (id === "awake") return awake.isManuallyInhibited ? awake.uninhibit() : awake.inhibit("Uyanık tut")
         center.expanded = false
@@ -103,6 +104,7 @@ Item {
         property string label
         property bool on: false
         signal clicked()
+        signal rightClicked()
         Layout.fillWidth: true
         Layout.preferredWidth: 1
         implicitHeight: 54
@@ -128,7 +130,8 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: tile.clicked()
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: (m) => m.button === Qt.RightButton ? tile.rightClicked() : tile.clicked()
         }
     }
     component Bar: RowLayout {
@@ -246,7 +249,7 @@ Item {
         }
         Connections {
             target: panel.center
-            function onExpandedChanged() { if (panel.center.expanded) intro.restart() }
+            function onExpandedChanged() { if (panel.center.expanded) intro.restart(); else panel.devices = false }
         }
 
         Rectangle {
@@ -342,7 +345,7 @@ Item {
                 Layout.fillWidth: true
                 visible: !!panel.center.mic
                 glyph: panel.center.micMuted ? "\uf131" : "\uf130"
-                tint: panel.center.micMuted ? "#ff7d8f" : panel.rose
+                tint: panel.rose
                 value: Math.min(100, Math.round((panel.center.mic?.volume ?? 0) / 655.36))
                 onMoved: (v) => { if (panel.center.mic) panel.center.mic.volume = Math.round(v * 655.36) }
                 onIconClicked: if (panel.center.mic) panel.center.mic.muted = !panel.center.mic.muted
@@ -412,13 +415,25 @@ Item {
                     label: look[1]
                     on: panel.tileOn(modelData)
                     onClicked: panel.tileRun(modelData)
+                    onRightClicked: if (modelData === "bluetooth") panel.toggleBluetooth()
                 }
             }
         }
 
+        Bluetooth {
+            Layout.row: panel.center.at(panel.center.sections, "notices"); Layout.column: 0
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: panel.devices
+            center: panel.center
+            active: panel.open && panel.devices
+            onClosed: panel.devices = false
+            onToggled: panel.toggleBluetooth()
+        }
+
         ColumnLayout {
             Layout.row: panel.center.at(panel.center.sections, "notices"); Layout.column: 0
-            visible: panel.center.has(panel.center.sections, "notices")
+            visible: panel.center.has(panel.center.sections, "notices") && !panel.devices
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 12

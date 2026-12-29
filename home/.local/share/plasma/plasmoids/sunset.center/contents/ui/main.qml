@@ -193,7 +193,7 @@ PlasmoidItem {
                 Layout.row: 0; Layout.column: root.at(root.pills, "mic")
                 visible: root.has(root.pills, "mic") && !!root.mic
                 glyph: root.micMuted ? "\uf131" : "\uf130"
-                tint: root.micMuted ? "#ff7d8f" : Theme.soft
+                tint: root.micMuted ? "#e6e6e6" : Theme.soft
                 onClicked: if (root.mic) root.mic.muted = !root.mic.muted
             }
             Pill {
